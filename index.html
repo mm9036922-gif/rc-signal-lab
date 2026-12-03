@@ -48,6 +48,7 @@ code,.eq{background:#0d1627;border:1px solid var(--line);border-radius:8px;paddi
 .m span{display:block;font-size:.65rem;color:var(--mut)}
 header h1{margin-top:6px}
 @media(max-width:700px){.social{top:auto;bottom:10px;right:10px;transform:none;flex-direction:row}main{padding-bottom:90px}}
+math{font-size:1.2em}.eq{overflow-x:auto;padding:10px 14px}
 footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 </style>
 </head>
@@ -182,10 +183,10 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 
 <section class="card c12">
   <h2>Formulas used</h2>
-  <code>Low-pass: H(jw) = 1 / (1 + jwRC), fc = 1 / (2 pi R C)</code>
-  <code>High-pass: H(jw) = jwRC / (1 + jwRC), fc = 1 / (2 pi R C)</code>
-  <code>Band-pass (cascade, loaded): H = jwR1C1 / (1 + jw(R1C1 + R1C2 + R2C2) - w^2 R1C1R2C2)</code>
-  <code>|H| in dB = 20 log10 |H| ; slope is 20 dB/decade per RC stage; phase of a first-order low-pass at fc = -45 deg</code>
+  <p class="note">Low-pass (R in series, C to ground)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac><mspace width="2em"/><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></math></div>
+  <p class="note">High-pass (C in series, R to ground)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac><mspace width="2em"/><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></math></div>
+  <p class="note">Band-pass (RC high-pass followed by RC low-pass, with loading)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>s</mi><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></math></div>
+  <p class="note">Gain in dB and phase. Slope is 20 dB per decade per RC stage; a first-order low-pass has a phase of -45 degrees at f<sub>c</sub>.</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mtext> dB</mtext></msub><mo>=</mo><mn>20</mn><msub><mi>log</mi><mn>10</mn></msub><mo>⁡</mo><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mspace width="2em"/><mi>φ</mi><mo>=</mo><mi>arg</mi><mo>⁡</mo><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow></math></div>
 </section>
 </main>
 
@@ -243,9 +244,8 @@ function cornerInfo(){
     if(fl&&fh)out.push(['Bandwidth',fmtF(fh-fl)],['Q',(fp/(fh-fl)).toFixed(2)]);
   } else out.push(['Gain','1 (0 dB)']);
   $('fstats').innerHTML=out.map(o=>`<div class="stat"><span>${o[0]}</span><strong>${o[1]}</strong></div>`).join('');
-  const eq={lp:'H(jw) = 1 / (1 + jwRC)<br>fc = 1/(2piRC) = '+fmtF(fc),hp:'H(jw) = jwRC / (1 + jwRC)<br>fc = 1/(2piRC) = '+fmtF(fc),
-    bp:'H = jwR1C1 / (1 + jw(R1C1+R1C2+R2C2) - w^2 R1C1R2C2)',none:'H = 1'};
-  $('eq').innerHTML=eq[t];
+  const EQT={"lp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac></math><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>\u03c0</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>=</mo><mtext>FCVAL</mtext></math>", "hp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac></math><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>\u03c0</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>=</mo><mtext>FCVAL</mtext></math>", "bp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>s</mi><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></math>", "none": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn></math>"};
+  $('eq').innerHTML=EQT[t].replace('FCVAL',fmtF(fc));
 }
 
 /* ---------- signal ---------- */
