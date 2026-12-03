@@ -334,9 +334,11 @@ function drawBode(){
   const dbMin=-60,dbMax=10;
   const X=f=>Math.log10(f/fmin)/L*w,Yd=d=>h-(Math.max(dbMin,Math.min(dbMax,d))-dbMin)/(dbMax-dbMin)*h,Yp=p=>h/2-p/180*(h/2);
   g.fillStyle='#8ea0bd';g.font='11px system-ui';
-  const BL=['1 Hz','10 Hz','100 Hz','1 kHz','10 kHz','100 kHz','1 MHz'];for(let i=0;i<=6;i++){g.fillText(BL[i],Math.min(w-48,i*w/6+3),h-3)}
-  [0,-20,-40,-60].forEach(d=>g.fillText(d+' dB',4,Yd(d)-2));
-  g.fillStyle='#f59e0b';g.fillText('+90',w-26,Yp(90)+12);g.fillText('0',w-14,Yp(0)-2);g.fillText('-90',w-26,Yp(-90)-3);
+  const BL=['1 Hz','10 Hz','100 Hz','1 kHz','10 kHz','100 kHz','1 MHz'],step=w<460?2:1;
+  for(let i=0;i<=6;i++){if(step===2&&i%2&&i!==6)continue;if(step===2&&i===5)continue;g.textAlign=i===0?'left':(i===6?'right':'center');g.fillText(BL[i],i===0?4:(i===6?w-4:i*w/6),h-4)}
+  g.textAlign='left';
+  [0,-20,-40,-60].forEach(d=>g.fillText(d+' dB',4,Math.min(Yd(d)-2,h-20)));
+  g.fillStyle='#f59e0b';g.textAlign='right';g.fillText('+90',w-4,Yp(90)+12);g.fillText('0',w-4,Yp(0)-2);g.fillText('-90',w-4,Math.min(Yp(-90)-3,h-20));g.textAlign='left';
   g.strokeStyle='#34d399';g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Yd(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
   g.strokeStyle='#f59e0b';g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Yp(p[2]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
   const f0=state.f;if(f0>=fmin&&f0<=fmax){g.setLineDash([5,4]);g.strokeStyle='#fff';g.beginPath();g.moveTo(X(f0),0);g.lineTo(X(f0),h);g.stroke();g.setLineDash([])}
@@ -368,8 +370,8 @@ function drawSpec(){
   grid(g,w,h,10,8);
   g.fillStyle='#8ea0bd';g.font='11px system-ui';
   // axis labels
-  const nl=6;for(let i=0;i<=nl;i++){let f;if(logX){f=fminLog*Math.pow(fmaxLog/fminLog,i/nl)}else f=fmaxShow*i/nl;g.fillText(fmtF(f),Math.min(w-62,i*w/nl+2),h-3)}
-  g.fillText(dbMode?top.toFixed(0)+' dBV':top.toFixed(2)+' V',4,12);g.fillText(dbMode?dbFloor.toFixed(0)+' dBV':'0 V',4,h-16);
+  const nl=6;for(let i=0;i<=nl;i++){let f;if(logX){f=fminLog*Math.pow(fmaxLog/fminLog,i/nl)}else f=fmaxShow*i/nl;if(w<460&&i%2)continue;g.textAlign=i===0?'left':(i===nl?'right':'center');g.fillText(fmtF(f),i===0?4:(i===nl?w-4:i*w/nl),h-4);g.textAlign='left'}
+  g.fillText(dbMode?top.toFixed(0)+' dBV':top.toFixed(2)+' V',4,12);g.fillText(dbMode?dbFloor.toFixed(0)+' dBV':'0 V',4,h-20);
   const plot=(arr,col,fill)=>{
     g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();let first=true;
     for(let k=1;k<=half;k++){const f=k*df;if(!logX&&f>fmaxShow)break;if(logX&&f<fminLog)continue;
