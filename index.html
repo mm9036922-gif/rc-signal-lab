@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Signal Lab | Function Generator, RC Filters and Spectrum Analyzer</title>
+<meta name="description" content="Electronic Circuits 3 project: function generator, passive RC filters (low-pass, high-pass, band-pass) with Bode plot, and FFT spectrum analyzer in the browser.">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#22304d;--txt:#e6edf7;--mut:#8ea0bd;--a:#38bdf8;--b:#f59e0b;--c:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1200px;margin:auto}
+h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:1200px;margin:auto;padding:8px 16px 80px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}.c6{grid-column:span 6}
+@media(max-width:900px){.c4,.c8,.c6{grid-column:span 12}}
+h2{margin:0 0 10px;font-size:1.05rem;color:var(--a)}
+label{display:block;font-size:.8rem;color:var(--mut);margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=number],select{width:100%;background:#0d1627;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px}
+input[type=range]{width:100%}
+.val{min-width:90px;text-align:right;font-variant-numeric:tabular-nums;color:var(--txt)}
+button{background:var(--a);color:#04121f;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+button.alt{background:#1d2a45;color:var(--txt);border:1px solid var(--line)}
+button.on{background:var(--c)}
+canvas{width:100%;height:260px;display:block;background:#0a1322;border-radius:10px;border:1px solid var(--line)}
+.legend{font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{background:#0d1627;border:1px solid var(--line);border-radius:8px;padding:8px}
+.stat span{display:block;font-size:.72rem;color:var(--mut)}
+.stat strong{font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1}
+code,.eq{background:#0d1627;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:block;margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;overflow-x:auto}
+.note{color:var(--mut);font-size:.82rem}
+.social{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:9}
+.social a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #0008;transition:transform .15s}
+.social a:hover{transform:scale(1.12)}
+.social svg{width:20px;height:20px;fill:#fff}
+.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.logo{background:#fff;border:1px solid #1e3a8a;border-radius:12px;padding:6px;width:112px;height:80px;flex:none}
+.inst{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#60a5fa;background:#3b82f61a;border:1px solid #3b82f633;border-radius:6px;padding:2px 8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.m{background:#0a1322;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.8rem}
+.m span{display:block;font-size:.65rem;color:var(--mut)}
+header h1{margin-top:6px}
+@media(max-width:700px){.social{top:auto;bottom:10px;right:10px;transform:none;flex-direction:row}main{padding-bottom:90px}}
+footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="logo">                    <svg viewBox="0 0 200 160" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Logo Emblem -->
+                        <circle cx="100" cy="55" r="45" fill="none" stroke="#1d4ed8" stroke-width="10"/>
+                        <circle cx="100" cy="55" r="36" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+                        <!-- Temple / Pillars -->
+                        <path d="M 100 23 L 123 38 L 77 38 Z" fill="#1d4ed8"/>
+                        <rect x="77" y="41" width="46" height="4" fill="#1d4ed8"/>
+                        <rect x="81" y="48" width="9" height="30" fill="#1d4ed8"/>
+                        <rect x="95.5" y="48" width="9" height="30" fill="#1d4ed8"/>
+                        <rect x="110" y="48" width="9" height="30" fill="#1d4ed8"/>
+                        <rect x="77" y="80" width="46" height="4" fill="#1d4ed8"/>
+                        
+                        <!-- Logo Text: Thebes Academy -->
+                        <text x="100" y="130" font-family="'Times New Roman', Georgia, serif" font-weight="900" font-size="22" fill="#1d4ed8" text-anchor="middle">Thebes Academy</text>
+                    </svg></div>
+    <div style="flex:1;min-width:240px">
+      <span class="inst">Thebes Higher Institute of Engineering</span>
+      <h1>RC Signal Lab</h1>
+      <p>Function generator &rarr; passive RC filter (R and C only) &rarr; FFT spectrum analyzer</p>
+    </div>
+    <div class="meta">
+      <div class="m"><span>Course</span><b style="color:#7dd3fc">Electronic Circuits 3</b></div>
+      <div class="m"><span>Course Doctor</span><b style="color:#fcd34d">Dr. Sayed Soliman</b></div>
+      <div class="m"><span>Project Lead</span><b style="color:#6ee7b7">Mustafa Mahmoud Salah</b></div>
+      <div class="m"><span>Academic Year</span><b style="color:#fcd34d">2026 / 2027</b></div>
+    </div>
+  </div>
+</header>
+<main>
+
+<section class="card c4">
+  <h2>1. Function generator</h2>
+  <label>Waveform</label>
+  <div class="tabs" id="wf">
+    <button data-w="sine" class="on">Sine</button><button data-w="square" class="alt">Square</button>
+    <button data-w="triangle" class="alt">Triangle</button><button data-w="sawtooth" class="alt">Saw</button>
+  </div>
+  <label>Frequency</label>
+  <div class="row"><input type="range" id="fr" min="0" max="1" step="0.0005" value="0.64"><span class="val" id="frv"></span></div>
+  <label>Amplitude (peak, V)</label>
+  <div class="row"><input type="range" id="am" min="0.1" max="10" step="0.1" value="2"><span class="val" id="amv"></span></div>
+  <label>DC offset (V)</label>
+  <div class="row"><input type="range" id="of" min="-5" max="5" step="0.1" value="0"><span class="val" id="ofv"></span></div>
+  <label>Duty cycle (square only, %)</label>
+  <div class="row"><input type="range" id="du" min="5" max="95" step="1" value="50"><span class="val" id="duv"></span></div>
+  <div class="row" style="margin-top:14px">
+    <button id="snd" class="alt">Play filtered sound</button>
+  </div>
+  <p class="note">Sound is scaled to a safe volume and only plays between 20 Hz and 20 kHz.</p>
+</section>
+
+<section class="card c4">
+  <h2>2. RC filter</h2>
+  <label>Filter type</label>
+  <select id="ft">
+    <option value="lp">Low-pass (R in series, C to ground)</option>
+    <option value="hp">High-pass (C in series, R to ground)</option>
+    <option value="bp">Band-pass (RC high-pass then RC low-pass)</option>
+    <option value="none">No filter (bypass)</option>
+  </select>
+  <div id="g1">
+    <label>R<sub id="r1l">1</sub> (&Omega;)</label>
+    <div class="row"><input type="number" id="r1" value="1" min="1" step="any"><select id="r1u" style="width:90px"><option value="1">&Omega;</option><option value="1e3" selected>k&Omega;</option><option value="1e6">M&Omega;</option></select></div>
+    <label>C<sub>1</sub></label>
+    <div class="row"><input type="number" id="c1" value="100" min="0.001" step="any"><select id="c1u" style="width:90px"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">&micro;F</option></select></div>
+  </div>
+  <div id="g2" style="display:none">
+    <label>R<sub>2</sub> (low-pass stage)</label>
+    <div class="row"><input type="number" id="r2" value="1" min="0.001" step="any"><select id="r2u" style="width:90px"><option value="1">&Omega;</option><option value="1e3" selected>k&Omega;</option><option value="1e6">M&Omega;</option></select></div>
+    <label>C<sub>2</sub> (low-pass stage)</label>
+    <div class="row"><input type="number" id="c2" value="10" min="0.001" step="any"><select id="c2u" style="width:90px"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">&micro;F</option></select></div>
+  </div>
+  <div class="eq" id="eq"></div>
+  <div class="stats" id="fstats"></div>
+  <p class="note">Ideal unloaded RC networks. In the band-pass the second stage is analysed with the loading of the first stage included.</p>
+</section>
+
+<section class="card c4">
+  <h2>Circuit</h2>
+  <canvas id="cir" style="height:230px"></canvas>
+  <div class="stats">
+    <div class="stat"><span>Input at f<sub>0</sub> |H|</span><strong id="hmag">-</strong></div>
+    <div class="stat"><span>Phase at f<sub>0</sub></span><strong id="hph">-</strong></div>
+    <div class="stat"><span>Output peak</span><strong id="vout">-</strong></div>
+  </div>
+  <div class="stats" style="margin-top:8px">
+    <div class="stat"><span>Attenuation at f<sub>0</sub></span><strong id="hdb">-</strong></div>
+    <div class="stat"><span>Input RMS</span><strong id="rin">-</strong></div>
+    <div class="stat"><span>Output RMS</span><strong id="rout">-</strong></div>
+  </div>
+</section>
+
+<section class="card c6">
+  <h2>Oscilloscope: input and output</h2>
+  <canvas id="scope"></canvas>
+  <div class="legend"><b style="background:var(--a)"></b>Generator output (input to filter) &nbsp; <b style="background:var(--b)"></b>Filter output</div>
+  <div class="row"><label style="margin:8px 0 0">Time base</label></div>
+  <input type="range" id="tb" min="1" max="10" step="1" value="4">
+  <div class="legend" id="tbv"></div>
+</section>
+
+<section class="card c6">
+  <h2>Bode plot (magnitude and phase)</h2>
+  <canvas id="bode"></canvas>
+  <div class="legend"><b style="background:var(--c)"></b>Magnitude (dB) &nbsp; <b style="background:var(--b)"></b>Phase (deg) &nbsp; dashed line: generator frequency f<sub>0</sub></div>
+</section>
+
+<section class="card c12">
+  <h2>3. Spectrum analyzer (FFT)</h2>
+  <div class="row" style="flex-wrap:wrap">
+    <div class="tabs" style="flex:0 0 auto">
+      <button id="sx" class="on">Log frequency</button><button id="sl" class="alt">Linear frequency</button>
+    </div>
+    <div class="tabs" style="flex:0 0 auto">
+      <button id="sdb" class="on">dBV</button><button id="slin" class="alt">Volts</button>
+    </div>
+    <div class="tabs" style="flex:0 0 auto">
+      <button id="swin" class="on">Hann window</button><button id="srect" class="alt">Rectangular</button>
+    </div>
+  </div>
+  <canvas id="spec" style="height:300px;margin-top:10px"></canvas>
+  <div class="legend"><b style="background:var(--a)"></b>Before filter &nbsp; <b style="background:var(--b)"></b>After filter</div>
+  <div class="stats" id="peaks"></div>
+  <p class="note">The analyzer computes an FFT of 16384 samples. The sample rate follows the generator frequency so the display stays sharp from 1 Hz to 100 kHz. A square wave shows odd harmonics, a triangle shows odd harmonics falling as 1/n&sup2;, a sawtooth shows all harmonics. A low-pass RC filter removes the high harmonics and rounds the square wave. Try it.</p>
+</section>
+
+<section class="card c12">
+  <h2>Formulas used</h2>
+  <code>Low-pass: H(jw) = 1 / (1 + jwRC), fc = 1 / (2 pi R C)</code>
+  <code>High-pass: H(jw) = jwRC / (1 + jwRC), fc = 1 / (2 pi R C)</code>
+  <code>Band-pass (cascade, loaded): H = jwR1C1 / (1 + jw(R1C1 + R1C2 + R2C2) - w^2 R1C1R2C2)</code>
+  <code>|H| in dB = 20 log10 |H| ; slope is 20 dB/decade per RC stage; phase of a first-order low-pass at fc = -45 deg</code>
+</section>
+</main>
+
+<div class="social">
+  <a href="https://www.facebook.com/share/1K1UdhYR3v/" target="_blank" rel="noopener" aria-label="Facebook" style="background:#1877F2"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.4-1.7 1.8-1.7h1.6V3.8s-1.4-.2-2.8-.2c-2.8 0-4.5 1.7-4.5 4.7v2.2H6.7v3.3h2.9V22z"/></svg></a>
+  <a href="https://wa.me/201025222752" target="_blank" rel="noopener" aria-label="WhatsApp" style="background:#25D366"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.300 1.7 2.100 1.100 1 2.100 1.300 2.400 1.500.3.1.5.1.6-.1l.9-1.100c.2-.3.4-.2.6-.1l1.900.9c.3.1.5.2.5.3.1.2.1.8-.1 1.400z"/></svg></a>
+  <a href="tel:+201025222752" aria-label="Call" style="background:#10b981"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.100.4 2.300.6 3.600.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.300 0 .7-.2 1z"/></svg></a>
+</div>
+<footer>Developed for Electronic Circuits 3 Course &copy; 2026 / 2027 - All Rights Reserved. Mustafa Mahmoud Salah.</footer>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const TAU=2*Math.PI;
+let wave='sine',logX=true,dbMode=true,useHann=true,audio=null;
+
+/* ---------- helpers ---------- */
+function fmtF(f){if(f>=1e6)return (f/1e6).toFixed(3)+' MHz';if(f>=1e3)return (f/1e3).toFixed(3)+' kHz';return f.toFixed(2)+' Hz'}
+function fmtV(v){const a=Math.abs(v);return a>=1?v.toFixed(3)+' V':(v*1e3).toFixed(1)+' mV'}
+function fmtT(t){if(t>=1)return t.toFixed(2)+' s';if(t>=1e-3)return (t*1e3).toFixed(2)+' ms';return (t*1e6).toFixed(1)+' us'}
+function freq(){const p=+$('fr').value;return 1*Math.pow(10,p*5)} // 1 Hz .. 100 kHz
+function par(id){return +$(id).value*+$(id+'u').value}
+function cpar(id){return +$(id).value*+$(id+'u').value}
+
+/* ---------- filter transfer function ---------- */
+function H(f){
+  const w=TAU*f,type=$('ft').value;
+  if(type==='none')return [1,0];
+  const R1=par('r1'),C1=cpar('c1');
+  if(type==='lp'){const d=[1,w*R1*C1];const m=d[0]*d[0]+d[1]*d[1];return [d[0]/m,-d[1]/m]}
+  if(type==='hp'){const n=[0,w*R1*C1],d=[1,w*R1*C1];const m=d[0]*d[0]+d[1]*d[1];
+    return [(n[0]*d[0]+n[1]*d[1])/m,(n[1]*d[0]-n[0]*d[1])/m]}
+  // band-pass: HP(R1,C1) followed by LP(R2,C2), loaded
+  const R2=par('r2'),C2=cpar('c2');
+  // H = jw R2' ... derived: Vo/Vi = jw*R1*C1 / (1 + jw(R1C1+R1C2+R2C2) - w^2 R1C1R2C2)  (C1 series, R1 shunt, R2 series, C2 shunt)
+  const nr=0,ni=w*R1*C1;
+  const dr=1-w*w*R1*C1*R2*C2, di=w*(R1*C1+R1*C2+R2*C2);
+  const m=dr*dr+di*di;
+  return [(nr*dr+ni*di)/m,(ni*dr-nr*di)/m];
+}
+function mag(h){return Math.hypot(h[0],h[1])}
+function ph(h){return Math.atan2(h[1],h[0])*180/Math.PI}
+
+function cornerInfo(){
+  const t=$('ft').value,R1=par('r1'),C1=cpar('c1'),R2=par('r2'),C2=cpar('c2');
+  const fc=1/(TAU*R1*C1);
+  const out=[];
+  if(t==='lp'||t==='hp'){out.push(['Cutoff fc',fmtF(fc)],['Time constant',fmtT(R1*C1)],['Slope','20 dB/dec']);}
+  else if(t==='bp'){
+    // find -3 dB points numerically from the response
+    let pk=0,fp=1,N=4000;for(let i=0;i<=N;i++){const f=Math.pow(10,i/N*7);const m=mag(H(f));if(m>pk){pk=m;fp=f}}
+    let fl=null,fh=null;const lim=pk/Math.SQRT2;
+    for(let i=0;i<=N;i++){const f=Math.pow(10,i/N*7);const m=mag(H(f));if(fl===null&&m>=lim)fl=f;if(m>=lim)fh=f}
+    out.push(['Centre f0',fmtF(fp)],['Peak gain',(20*Math.log10(pk)).toFixed(2)+' dB'],['f low (-3 dB)',fmtF(fl)],['f high (-3 dB)',fmtF(fh)]);
+    if(fl&&fh)out.push(['Bandwidth',fmtF(fh-fl)],['Q',(fp/(fh-fl)).toFixed(2)]);
+  } else out.push(['Gain','1 (0 dB)']);
+  $('fstats').innerHTML=out.map(o=>`<div class="stat"><span>${o[0]}</span><strong>${o[1]}</strong></div>`).join('');
+  const eq={lp:'H(jw) = 1 / (1 + jwRC)<br>fc = 1/(2piRC) = '+fmtF(fc),hp:'H(jw) = jwRC / (1 + jwRC)<br>fc = 1/(2piRC) = '+fmtF(fc),
+    bp:'H = jwR1C1 / (1 + jw(R1C1+R1C2+R2C2) - w^2 R1C1R2C2)',none:'H = 1'};
+  $('eq').innerHTML=eq[t];
+}
+
+/* ---------- signal ---------- */
+function gen(t,f,A,off,duty){
+  const x=((t*f)%1+1)%1;
+  switch(wave){
+    case 'sine':return A*Math.sin(TAU*x)+off;
+    case 'square':return (x<duty?A:-A)+off;
+    case 'triangle':return A*(x<.25?4*x:x<.75?2-4*x:4*x-4)+off;
+    default:return A*(2*x-1)+off;
+  }
+}
+
+/* FFT radix-2 */
+function fft(re,im,inv){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=TAU/len*(inv?1:-1),wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;
+      for(let k=0;k<len/2;k++){
+        const a=i+k,b=a+len/2;
+        const tr=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;
+        re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;
+        const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr;
+      }}
+  }
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}
+}
+
+const N=16384;
+let state=null;
+function compute(){
+  const f=freq(),A=+$('am').value,off=+$('of').value,duty=+$('du').value/100;
+  // sample rate: exactly 64 samples/period would limit harmonics; use fs = f*N/Kper, K periods in window (integer) => no leakage
+  const K=Math.max(1,Math.round(N/ (f>2000?64:128)/ 1)); // periods in window, integer
+  const periods=Math.min(K,N/32|0);
+  const fs=f*N/periods;
+  const xr=new Float64Array(N),xi=new Float64Array(N);
+  for(let i=0;i<N;i++)xr[i]=gen(i/fs,f,A,off,duty);
+  const inR=Float64Array.from(xr);
+  // filter through frequency domain
+  fft(xr,xi,false);
+  const yr=new Float64Array(N),yi=new Float64Array(N);
+  for(let k=0;k<N;k++){
+    const kk=k<=N/2?k:N-k;const fk=kk*fs/N;
+    let h=fk===0?[ $('ft').value==='lp'||$('ft').value==='none'?1:0,0 ]:H(fk);
+    if(k>N/2)h=[h[0],-h[1]];
+    yr[k]=xr[k]*h[0]-xi[k]*h[1];yi[k]=xr[k]*h[1]+xi[k]*h[0];
+  }
+  const outSpecR=Float64Array.from(yr),outSpecI=Float64Array.from(yi);
+  fft(yr,yi,true);
+  state={f,A,off,fs,periods,inT:inR,outT:yr,X:[xr,xi],Y:[outSpecR,outSpecI]};
+}
+
+/* ---------- drawing ---------- */
+function setup(c){const d=window.devicePixelRatio||1,r=c.getBoundingClientRect();c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height]}
+function grid(g,w,h,nx,ny){g.strokeStyle='#1b2a45';g.lineWidth=1;g.beginPath();for(let i=0;i<=nx;i++){const x=Math.round(i*w/nx)+.5;g.moveTo(x,0);g.lineTo(x,h)}for(let j=0;j<=ny;j++){const y=Math.round(j*h/ny)+.5;g.moveTo(0,y);g.lineTo(w,y)}g.stroke()}
+
+function drawScope(){
+  const [g,w,h]=setup($('scope'));g.clearRect(0,0,w,h);
+  const s=state,tb=+$('tb').value; // periods shown
+  const perShown=tb<=5?tb:tb*2-5; // 1..5,7,9,..15
+  const spp=s.fs/s.f; // samples per period
+  const n=Math.min(N,Math.floor(perShown*spp));
+  const start=Math.floor(N/2/spp)*0|0;
+  grid(g,w,h,10,8);
+  let mx=0;for(let i=0;i<n;i++){mx=Math.max(mx,Math.abs(s.inT[i]),Math.abs(s.outT[i]))}
+  mx=Math.max(mx*1.15,0.1);
+  g.strokeStyle='#3a4f78';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+  const plot=(arr,col)=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();
+    for(let i=0;i<n;i++){const x=i/(n-1)*w,y=h/2-arr[i]/mx*(h/2);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()};
+  plot(s.inT,'#38bdf8');plot(s.outT,'#f59e0b');
+  g.fillStyle='#8ea0bd';g.font='11px system-ui';
+  g.fillText('+'+mx.toFixed(2)+' V',4,12);g.fillText('-'+mx.toFixed(2)+' V',4,h-4);
+  const tTot=n/s.fs;$('tbv').textContent='Window: '+fmtT(tTot)+' ('+fmtT(tTot/10)+'/div). Showing the steady-state response of the filter.';
+}
+
+function drawBode(){
+  const [g,w,h]=setup($('bode'));g.clearRect(0,0,w,h);
+  const fmin=1,fmax=1e6,L=Math.log10(fmax/fmin);
+  grid(g,w,h,6,8);
+  const pts=[];for(let i=0;i<=400;i++){const f=fmin*Math.pow(10,i/400*L);const hh=H(f);pts.push([f,20*Math.log10(Math.max(mag(hh),1e-9)),ph(hh)])}
+  const dbMin=-60,dbMax=10;
+  const X=f=>Math.log10(f/fmin)/L*w,Yd=d=>h-(Math.max(dbMin,Math.min(dbMax,d))-dbMin)/(dbMax-dbMin)*h,Yp=p=>h/2-p/180*(h/2);
+  g.fillStyle='#8ea0bd';g.font='11px system-ui';
+  for(let i=0;i<=6;i++){g.fillText(i===0?'1 Hz':i===3?'1 kHz':i===6?'1 MHz':'1e'+i,Math.min(w-30,i*w/6+3),h-3)}
+  [0,-20,-40,-60].forEach(d=>g.fillText(d+' dB',4,Yd(d)-2));
+  g.fillStyle='#f59e0b';g.fillText('+90',w-26,Yp(90)+12);g.fillText('0',w-14,Yp(0)-2);g.fillText('-90',w-26,Yp(-90)-3);
+  g.strokeStyle='#34d399';g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Yd(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  g.strokeStyle='#f59e0b';g.lineWidth=1.5;g.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Yp(p[2]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  const f0=state.f;if(f0>=fmin&&f0<=fmax){g.setLineDash([5,4]);g.strokeStyle='#fff';g.beginPath();g.moveTo(X(f0),0);g.lineTo(X(f0),h);g.stroke();g.setLineDash([])}
+}
+
+function specAmp(arr){ // single-sided amplitude spectrum in volts peak
+  const [re,im]=arr,half=N/2,out=new Float64Array(half+1);
+  for(let k=0;k<=half;k++){let m=Math.hypot(re[k],im[k])/N;out[k]=(k===0||k===half)?m:2*m}
+  return out;
+}
+function windowedSpec(timeSig){
+  const re=new Float64Array(N),im=new Float64Array(N);let cg=0;
+  for(let i=0;i<N;i++){const wv=useHann?0.5-0.5*Math.cos(TAU*i/N):1;cg+=wv;re[i]=timeSig[i]*wv}
+  cg/=N;fft(re,im,false);
+  const half=N/2,out=new Float64Array(half+1);
+  for(let k=0;k<=half;k++){let m=Math.hypot(re[k],im[k])/N/cg;out[k]=(k===0||k===half)?m:2*m}
+  return out;
+}
+function drawSpec(){
+  const [g,w,h]=setup($('spec'));g.clearRect(0,0,w,h);
+  const s=state,half=N/2,df=s.fs/N;
+  const a=windowedSpec(s.inT),b=windowedSpec(s.outT);
+  const fmaxShow=Math.min(s.fs/2,Math.max(s.f*20,100));
+  const fmaxLog=s.fs/2, fminLog=Math.max(df,s.f/20);
+  const X=f=>logX?Math.log10(Math.max(f,fminLog)/fminLog)/Math.log10(fmaxLog/fminLog)*w:f/fmaxShow*w;
+  const top=dbMode?20*Math.log10(Math.max(1e-6,...[Math.max(...a),Math.max(...b)]))+5:Math.max(Math.max(...a),Math.max(...b))*1.15;
+  const dbFloor=top-100;
+  const Y=v=>dbMode?h-(Math.max(dbFloor,20*Math.log10(Math.max(v,1e-12)))-dbFloor)/(top-dbFloor)*h:h-v/top*h;
+  grid(g,w,h,10,8);
+  g.fillStyle='#8ea0bd';g.font='11px system-ui';
+  // axis labels
+  const nl=6;for(let i=0;i<=nl;i++){let f;if(logX){f=fminLog*Math.pow(fmaxLog/fminLog,i/nl)}else f=fmaxShow*i/nl;g.fillText(fmtF(f),Math.min(w-62,i*w/nl+2),h-3)}
+  g.fillText(dbMode?top.toFixed(0)+' dBV':top.toFixed(2)+' V',4,12);g.fillText(dbMode?dbFloor.toFixed(0)+' dBV':'0 V',4,h-16);
+  const plot=(arr,col,fill)=>{
+    g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();let first=true;
+    for(let k=1;k<=half;k++){const f=k*df;if(!logX&&f>fmaxShow)break;if(logX&&f<fminLog)continue;
+      const x=X(f),y=Y(arr[k]);if(first){g.moveTo(x,y);first=false}else g.lineTo(x,y)}
+    g.stroke();};
+  plot(a,'#38bdf8');plot(b,'#f59e0b');
+  // peaks list
+  const harm=[];for(let n=1;n<=8;n++){const k=Math.round(n*s.f/df);if(k<=half){let ma=0,mb=0;for(let j=Math.max(1,k-2);j<=Math.min(half,k+2);j++){ma=Math.max(ma,a[j]);mb=Math.max(mb,b[j])}harm.push([n,ma,mb])}}
+  const dcI=0;
+  $('peaks').innerHTML=harm.filter(x=>x[1]>1e-4).map(x=>`<div class="stat"><span>Harmonic ${x[0]} (${fmtF(x[0]*s.f)})</span><strong>${fmtV(x[1])} &rarr; ${fmtV(x[2])}</strong></div>`).join('')
+    +`<div class="stat"><span>Bin width</span><strong>${df<1?df.toFixed(3):df.toFixed(2)} Hz</strong></div><div class="stat"><span>Sample rate</span><strong>${fmtF(s.fs)}</strong></div>`;
+}
+
+function drawCircuit(){
+  const [g,w,h]=setup($('cir'));g.clearRect(0,0,w,h);
+  g.strokeStyle='#cbd5e1';g.fillStyle='#cbd5e1';g.lineWidth=2;g.font='13px system-ui';
+  const t=$('ft').value,y0=h*0.35,y1=h*0.8;
+  const line=(x1,y1_,x2,y2)=>{g.beginPath();g.moveTo(x1,y1_);g.lineTo(x2,y2);g.stroke()};
+  const res=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);g.beginPath();g.moveTo(-26,0);g.lineTo(-20,0);[-1,1,-1,1,-1,1].forEach((s,i)=>g.lineTo(-17+i*6+3,s*7));g.lineTo(19,0);g.lineTo(26,0);g.stroke();g.restore();g.fillText(l,vert?x+10:x-8,vert?y-4:y-14)};
+  const cap=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);line(-26,0,-4,0);line(-4,-12,-4,12);line(4,-12,4,12);line(4,0,26,0);g.restore();g.fillText(l,vert?x+14:x-8,vert?y-4:y-16)};
+  const gnd=(x,y)=>{line(x,y,x,y+8);line(x-10,y+8,x+10,y+8);line(x-6,y+12,x+6,y+12);line(x-2,y+16,x+2,y+16)};
+  const dot=(x,y)=>{g.beginPath();g.arc(x,y,3,0,TAU);g.fill()};
+  g.fillText('Vin',4,y0-8);g.fillText('Vout',w-34,y0-8);
+  line(0,y0,12,y0);
+  if(t==='none'){line(12,y0,w-40,y0)}
+  else if(t==='lp'){res(w*.3,y0,'R',false);line(12,y0,w*.3-26,y0);line(w*.3+26,y0,w*.62,y0);dot(w*.62,y0);line(w*.62,y0,w-40,y0);
+    line(w*.62,y0,w*.62,y1-26);cap(w*.62,y1-0,'C',true);line(w*.62,y1+26,w*.62,y1+30);gnd(w*.62,y1+26)}
+  else if(t==='hp'){cap(w*.3,y0,'C',false);line(12,y0,w*.3-26,y0);line(w*.3+26,y0,w*.62,y0);dot(w*.62,y0);line(w*.62,y0,w-40,y0);
+    line(w*.62,y0,w*.62,y1-26);res(w*.62,y1,'R',true);gnd(w*.62,y1+26)}
+  else{ // band-pass
+    cap(w*.17,y0,'C1',false);line(12,y0,w*.17-26,y0);line(w*.17+26,y0,w*.34,y0);dot(w*.34,y0);
+    line(w*.34,y0,w*.34,y1-26);res(w*.34,y1,'R1',true);gnd(w*.34,y1+26);
+    res(w*.52,y0,'R2',false);line(w*.34,y0,w*.52-26,y0);line(w*.52+26,y0,w*.72,y0);dot(w*.72,y0);line(w*.72,y0,w-40,y0);
+    line(w*.72,y0,w*.72,y1-26);cap(w*.72,y1,'C2',true);gnd(w*.72,y1+26)}
+}
+
+/* ---------- main update ---------- */
+function update(){
+  const f=freq();
+  $('frv').textContent=fmtF(f);$('amv').textContent=(+$('am').value).toFixed(1)+' V';$('ofv').textContent=(+$('of').value).toFixed(1)+' V';$('duv').textContent=$('du').value+' %';
+  $('du').disabled=wave!=='square';
+  $('g2').style.display=$('ft').value==='bp'?'block':'none';
+  $('g1').style.display=$('ft').value==='none'?'none':'block';
+  $('r1l').textContent=$('ft').value==='bp'?'1':'';
+  cornerInfo();
+  compute();
+  const h=H(f);
+  $('hmag').textContent=mag(h).toFixed(4);$('hph').textContent=ph(h).toFixed(1)+' deg';$('hdb').textContent=(20*Math.log10(Math.max(mag(h),1e-9))).toFixed(2)+' dB';
+  let pk=0,rI=0,rO=0;const nn=state.periods*Math.round(state.fs/state.f);const cnt=Math.min(N,nn);
+  for(let i=0;i<cnt;i++){pk=Math.max(pk,Math.abs(state.outT[i]));rI+=state.inT[i]**2;rO+=state.outT[i]**2}
+  $('vout').textContent=pk.toFixed(3)+' V';$('rin').textContent=Math.sqrt(rI/cnt).toFixed(3)+' V';$('rout').textContent=Math.sqrt(rO/cnt).toFixed(3)+' V';
+  drawCircuit();drawScope();drawBode();drawSpec();
+  if(audio)updateAudio();
+}
+
+/* ---------- audio ---------- */
+function updateAudio(){
+  const f=freq();
+  if(f<20||f>20000){stopAudio();return}
+  audio.osc.type=wave;audio.osc.frequency.value=f;
+  const h=H(f),A=+$('am').value;
+  audio.gain.gain.value=Math.min(0.2,0.2*(A/10)*Math.min(1,mag(h)));
+  if($('ft').value==='lp'||$('ft').value==='hp'||$('ft').value==='bp'){
+    audio.bq.type=$('ft').value==='lp'?'lowpass':$('ft').value==='hp'?'highpass':'allpass';
+    audio.bq.frequency.value=1/(TAU*par('r1')*cpar('c1'));audio.bq.Q.value=Math.SQRT1_2;
+  } else {audio.bq.type='allpass'}
+}
+function stopAudio(){if(audio){try{audio.osc.stop();audio.ctx.close()}catch(e){}audio=null}$('snd').textContent='Play filtered sound';$('snd').classList.remove('on');$('snd').classList.add('alt')}
+$('snd').onclick=function(){
+  if(audio){stopAudio();return}
+  const f=freq();if(f<20||f>20000){alert('Set the generator between 20 Hz and 20 kHz to hear it.');return}
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator(),bq=ctx.createBiquadFilter(),gain=ctx.createGain();
+  osc.connect(bq);bq.connect(gain);gain.connect(ctx.destination);osc.start();
+  audio={ctx,osc,bq,gain};updateAudio();
+  $('snd').textContent='Stop sound';$('snd').classList.add('on');$('snd').classList.remove('alt');
+};
+
+/* ---------- events ---------- */
+document.querySelectorAll('#wf button').forEach(b=>b.onclick=()=>{wave=b.dataset.w;document.querySelectorAll('#wf button').forEach(x=>{x.className=x===b?'on':'alt'});update()});
+['fr','am','of','du','ft','r1','r1u','c1','c1u','r2','r2u','c2','c2u','tb'].forEach(id=>{$(id).addEventListener('input',update);$(id).addEventListener('change',update)});
+function tog(a,b,fn){$(a).onclick=()=>{fn(true);$(a).className='on';$(b).className='alt';update()};$(b).onclick=()=>{fn(false);$(b).className='on';$(a).className='alt';update()}}
+tog('sx','sl',v=>logX=v);tog('sdb','slin',v=>dbMode=v);tog('swin','srect',v=>useHann=v);
+window.addEventListener('resize',update);
+update();
+})();
+</script>
+</body>
+</html>
