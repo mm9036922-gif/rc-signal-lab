@@ -48,7 +48,7 @@ code,.eq{background:#0d1627;border:1px solid var(--line);border-radius:8px;paddi
 .m span{display:block;font-size:.65rem;color:var(--mut)}
 header h1{margin-top:6px}
 @media(max-width:700px){.social{top:auto;bottom:10px;right:10px;transform:none;flex-direction:row}main{padding-bottom:90px}}
-math{font-size:1.2em}.eq{overflow-x:auto;padding:10px 14px}
+math{font-size:1.2em}#eq math{font-size:1.3em}#eq.eqbp math{font-size:.98em}.eq{overflow-x:auto;padding:10px 14px}
 footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 </style>
 </head>
@@ -116,15 +116,15 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
     <option value="none">No filter (bypass)</option>
   </select>
   <div id="g1">
-    <label>R<sub id="r1l">1</sub> (&Omega;)</label>
+    <label id="r1lab"></label>
     <div class="row"><input type="number" id="r1" value="1" min="1" step="any"><select id="r1u" style="width:90px"><option value="1">&Omega;</option><option value="1e3" selected>k&Omega;</option><option value="1e6">M&Omega;</option></select></div>
-    <label>C<sub>1</sub></label>
+    <label id="c1lab"></label>
     <div class="row"><input type="number" id="c1" value="100" min="0.001" step="any"><select id="c1u" style="width:90px"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">&micro;F</option></select></div>
   </div>
   <div id="g2" style="display:none">
-    <label>R<sub>2</sub> (low-pass stage)</label>
+    <label><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mn>2</mn></msub></math> (&Omega;) low-pass stage</label>
     <div class="row"><input type="number" id="r2" value="1" min="0.001" step="any"><select id="r2u" style="width:90px"><option value="1">&Omega;</option><option value="1e3" selected>k&Omega;</option><option value="1e6">M&Omega;</option></select></div>
-    <label>C<sub>2</sub> (low-pass stage)</label>
+    <label><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mn>2</mn></msub></math> low-pass stage</label>
     <div class="row"><input type="number" id="c2" value="10" min="0.001" step="any"><select id="c2u" style="width:90px"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">&micro;F</option></select></div>
   </div>
   <div class="eq" id="eq"></div>
@@ -136,12 +136,12 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
   <h2>Circuit</h2>
   <canvas id="cir" style="height:230px"></canvas>
   <div class="stats">
-    <div class="stat"><span>Input at f<sub>0</sub> |H|</span><strong id="hmag">-</strong></div>
-    <div class="stat"><span>Phase at f<sub>0</sub></span><strong id="hph">-</strong></div>
+    <div class="stat"><span>Gain <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow></math> at <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub></math></span><strong id="hmag">-</strong></div>
+    <div class="stat"><span>Phase <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi></math> at <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub></math></span><strong id="hph">-</strong></div>
     <div class="stat"><span>Output peak</span><strong id="vout">-</strong></div>
   </div>
   <div class="stats" style="margin-top:8px">
-    <div class="stat"><span>Attenuation at f<sub>0</sub></span><strong id="hdb">-</strong></div>
+    <div class="stat"><span>Attenuation at <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub></math></span><strong id="hdb">-</strong></div>
     <div class="stat"><span>Input RMS</span><strong id="rin">-</strong></div>
     <div class="stat"><span>Output RMS</span><strong id="rout">-</strong></div>
   </div>
@@ -159,7 +159,7 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 <section class="card c6">
   <h2>Bode plot (magnitude and phase)</h2>
   <canvas id="bode"></canvas>
-  <div class="legend"><b style="background:var(--c)"></b>Magnitude (dB) &nbsp; <b style="background:var(--b)"></b>Phase (deg) &nbsp; dashed line: generator frequency f<sub>0</sub></div>
+  <div class="legend"><b style="background:var(--c)"></b>Magnitude (dB) &nbsp; <b style="background:var(--b)"></b>Phase <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi></math> (degrees) &nbsp; dashed line: generator frequency <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub></math></div>
 </section>
 
 <section class="card c12">
@@ -178,7 +178,7 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
   <canvas id="spec" style="height:300px;margin-top:10px"></canvas>
   <div class="legend"><b style="background:var(--a)"></b>Before filter &nbsp; <b style="background:var(--b)"></b>After filter</div>
   <div class="stats" id="peaks"></div>
-  <p class="note">The analyzer computes an FFT of 16384 samples. The sample rate follows the generator frequency so the display stays sharp from 1 Hz to 100 kHz. A square wave shows odd harmonics, a triangle shows odd harmonics falling as 1/n&sup2;, a sawtooth shows all harmonics. A low-pass RC filter removes the high harmonics and rounds the square wave. Try it.</p>
+  <p class="note">The analyzer computes an FFT of 16384 samples. The sample rate follows the generator frequency so the display stays sharp from 1 Hz to 100 kHz. A square wave shows odd harmonics, a triangle shows odd harmonics falling as <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><msup><mi>n</mi><mn>2</mn></msup></mfrac></math>, a sawtooth shows all harmonics. A low-pass RC filter removes the high harmonics and rounds the square wave. Try it.</p>
 </section>
 
 <section class="card c12">
@@ -186,7 +186,7 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
   <p class="note">Low-pass (R in series, C to ground)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac><mspace width="2em"/><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></math></div>
   <p class="note">High-pass (C in series, R to ground)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>ω</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac><mspace width="2em"/><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></math></div>
   <p class="note">Band-pass (RC high-pass followed by RC low-pass, with loading)</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>s</mi><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></math></div>
-  <p class="note">Gain in dB and phase. Slope is 20 dB per decade per RC stage; a first-order low-pass has a phase of -45 degrees at f<sub>c</sub>.</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mtext> dB</mtext></msub><mo>=</mo><mn>20</mn><msub><mi>log</mi><mn>10</mn></msub><mo>⁡</mo><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mspace width="2em"/><mi>φ</mi><mo>=</mo><mi>arg</mi><mo>⁡</mo><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow></math></div>
+  <p class="note">Gain in dB and phase. Slope is 20 dB per decade per RC stage; a first-order low-pass has a phase of <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>−</mo><mn>45°</mn></math> at <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mi>c</mi></msub></math>.</p><div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><msub><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mtext> dB</mtext></msub><mo>=</mo><mn>20</mn><msub><mi>log</mi><mn>10</mn></msub><mo>⁡</mo><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mspace width="2em"/><mi>φ</mi><mo>=</mo><mi>arg</mi><mo>⁡</mo><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo></mrow></mrow></math></div>
 </section>
 </main>
 
@@ -199,6 +199,8 @@ footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
 
 <script>
 (function(){
+const M={"R": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>R</mi></math>", "C": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>C</mi></math>", "R1": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>R</mi><mn>1</mn></msub></math>", "C1": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>C</mi><mn>1</mn></msub></math>", "fc": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>f</mi><mi>c</mi></msub></math>", "f0": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>f</mi><mn>0</mn></msub></math>", "tau": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>\u03c4</mi></math>", "Q": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mi>Q</mi></math>", "fl": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>f</mi><mi>L</mi></msub></math>", "fh": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><msub><mi>f</mi><mi>H</mi></msub></math>"};
+M.n=function(k){return '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mo>=</mo><mn>'+k+'</mn></math>'};
 const $=id=>document.getElementById(id);
 const TAU=2*Math.PI;
 let wave='sine',logX=true,dbMode=true,useHann=true,audio=null;
@@ -206,7 +208,7 @@ let wave='sine',logX=true,dbMode=true,useHann=true,audio=null;
 /* ---------- helpers ---------- */
 function fmtF(f){if(f>=1e6)return (f/1e6).toFixed(3)+' MHz';if(f>=1e3)return (f/1e3).toFixed(3)+' kHz';return f.toFixed(2)+' Hz'}
 function fmtV(v){const a=Math.abs(v);return a>=1?v.toFixed(3)+' V':(v*1e3).toFixed(1)+' mV'}
-function fmtT(t){if(t>=1)return t.toFixed(2)+' s';if(t>=1e-3)return (t*1e3).toFixed(2)+' ms';return (t*1e6).toFixed(1)+' us'}
+function fmtT(t){if(t>=1)return t.toFixed(2)+' s';if(t>=1e-3)return (t*1e3).toFixed(2)+' ms';return (t*1e6).toFixed(1)+' \u00b5s'}
 function freq(){const p=+$('fr').value;return 1*Math.pow(10,p*5)} // 1 Hz .. 100 kHz
 function par(id){return +$(id).value*+$(id+'u').value}
 function cpar(id){return +$(id).value*+$(id+'u').value}
@@ -234,18 +236,18 @@ function cornerInfo(){
   const t=$('ft').value,R1=par('r1'),C1=cpar('c1'),R2=par('r2'),C2=cpar('c2');
   const fc=1/(TAU*R1*C1);
   const out=[];
-  if(t==='lp'||t==='hp'){out.push(['Cutoff fc',fmtF(fc)],['Time constant',fmtT(R1*C1)],['Slope','20 dB/dec']);}
+  if(t==='lp'||t==='hp'){out.push(['Cutoff '+M.fc,fmtF(fc)],['Time constant '+M.tau,fmtT(R1*C1)],['Slope','20 dB/dec']);}
   else if(t==='bp'){
     // find -3 dB points numerically from the response
     let pk=0,fp=1,N=4000;for(let i=0;i<=N;i++){const f=Math.pow(10,i/N*7);const m=mag(H(f));if(m>pk){pk=m;fp=f}}
     let fl=null,fh=null;const lim=pk/Math.SQRT2;
     for(let i=0;i<=N;i++){const f=Math.pow(10,i/N*7);const m=mag(H(f));if(fl===null&&m>=lim)fl=f;if(m>=lim)fh=f}
-    out.push(['Centre f0',fmtF(fp)],['Peak gain',(20*Math.log10(pk)).toFixed(2)+' dB'],['f low (-3 dB)',fmtF(fl)],['f high (-3 dB)',fmtF(fh)]);
-    if(fl&&fh)out.push(['Bandwidth',fmtF(fh-fl)],['Q',(fp/(fh-fl)).toFixed(2)]);
+    out.push(['Centre '+M.f0,fmtF(fp)],['Peak gain',(20*Math.log10(pk)).toFixed(2)+' dB'],[M.fl+' (−3 dB)',fmtF(fl)],[M.fh+' (−3 dB)',fmtF(fh)]);
+    if(fl&&fh)out.push(['Bandwidth',fmtF(fh-fl)],[M.Q+' (quality factor)',(fp/(fh-fl)).toFixed(2)]);
   } else out.push(['Gain','1 (0 dB)']);
   $('fstats').innerHTML=out.map(o=>`<div class="stat"><span>${o[0]}</span><strong>${o[1]}</strong></div>`).join('');
   const EQT={"lp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac></math><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>\u03c0</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>=</mo><mtext>FCVAL</mtext></math>", "hp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow><mrow><mn>1</mn><mo>+</mo><mrow><mi>j</mi><mi>\u03c9</mi><mi>R</mi><mi>C</mi></mrow></mrow></mfrac></math><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>\u03c0</mi><mi>R</mi><mi>C</mi></mrow></mfrac><mo>=</mo><mtext>FCVAL</mtext></math>", "bp": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><mi>s</mi><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub></mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi><mrow><mo>(</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>+</mo><msup><mi>s</mi><mn>2</mn></msup><msub><mi>R</mi><mn>1</mn></msub><msub><mi>C</mi><mn>1</mn></msub><msub><mi>R</mi><mn>2</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac></math>", "none": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>H</mi><mrow><mo>(</mo><mi>j</mi><mi>\u03c9</mi><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn></math>"};
-  $('eq').innerHTML=EQT[t].replace('FCVAL',fmtF(fc));
+  $('eq').className=t==='bp'?'eq eqbp':'eq';$('eq').innerHTML=EQT[t].replace('FCVAL',fmtF(fc));
 }
 
 /* ---------- signal ---------- */
@@ -332,7 +334,7 @@ function drawBode(){
   const dbMin=-60,dbMax=10;
   const X=f=>Math.log10(f/fmin)/L*w,Yd=d=>h-(Math.max(dbMin,Math.min(dbMax,d))-dbMin)/(dbMax-dbMin)*h,Yp=p=>h/2-p/180*(h/2);
   g.fillStyle='#8ea0bd';g.font='11px system-ui';
-  for(let i=0;i<=6;i++){g.fillText(i===0?'1 Hz':i===3?'1 kHz':i===6?'1 MHz':'1e'+i,Math.min(w-30,i*w/6+3),h-3)}
+  const BL=['1 Hz','10 Hz','100 Hz','1 kHz','10 kHz','100 kHz','1 MHz'];for(let i=0;i<=6;i++){g.fillText(BL[i],Math.min(w-48,i*w/6+3),h-3)}
   [0,-20,-40,-60].forEach(d=>g.fillText(d+' dB',4,Yd(d)-2));
   g.fillStyle='#f59e0b';g.fillText('+90',w-26,Yp(90)+12);g.fillText('0',w-14,Yp(0)-2);g.fillText('-90',w-26,Yp(-90)-3);
   g.strokeStyle='#34d399';g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Yd(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
@@ -377,20 +379,21 @@ function drawSpec(){
   // peaks list
   const harm=[];for(let n=1;n<=8;n++){const k=Math.round(n*s.f/df);if(k<=half){let ma=0,mb=0;for(let j=Math.max(1,k-2);j<=Math.min(half,k+2);j++){ma=Math.max(ma,a[j]);mb=Math.max(mb,b[j])}harm.push([n,ma,mb])}}
   const dcI=0;
-  $('peaks').innerHTML=harm.filter(x=>x[1]>1e-4).map(x=>`<div class="stat"><span>Harmonic ${x[0]} (${fmtF(x[0]*s.f)})</span><strong>${fmtV(x[1])} &rarr; ${fmtV(x[2])}</strong></div>`).join('')
+  $('peaks').innerHTML=harm.filter(x=>x[1]>1e-4).map(x=>`<div class="stat"><span>Harmonic ${M.n(x[0])} (${fmtF(x[0]*s.f)})</span><strong>${fmtV(x[1])} &rarr; ${fmtV(x[2])}</strong></div>`).join('')
     +`<div class="stat"><span>Bin width</span><strong>${df<1?df.toFixed(3):df.toFixed(2)} Hz</strong></div><div class="stat"><span>Sample rate</span><strong>${fmtF(s.fs)}</strong></div>`;
 }
 
+function lab(g,s,x,y){const m=s.match(/^([A-Z])([a-z0-9]*)$/);g.save();g.fillStyle='#e6edf7';g.font='italic 15px Georgia,serif';g.fillText(m[1],x,y);if(m[2]){const w=g.measureText(m[1]).width;g.font='italic 11px Georgia,serif';g.fillText(m[2],x+w+1,y+4)}g.restore()}
 function drawCircuit(){
   const [g,w,h]=setup($('cir'));g.clearRect(0,0,w,h);
   g.strokeStyle='#cbd5e1';g.fillStyle='#cbd5e1';g.lineWidth=2;g.font='13px system-ui';
   const t=$('ft').value,y0=h*0.35,y1=h*0.8;
   const line=(x1,y1_,x2,y2)=>{g.beginPath();g.moveTo(x1,y1_);g.lineTo(x2,y2);g.stroke()};
-  const res=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);g.beginPath();g.moveTo(-26,0);g.lineTo(-20,0);[-1,1,-1,1,-1,1].forEach((s,i)=>g.lineTo(-17+i*6+3,s*7));g.lineTo(19,0);g.lineTo(26,0);g.stroke();g.restore();g.fillText(l,vert?x+10:x-8,vert?y-4:y-14)};
-  const cap=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);line(-26,0,-4,0);line(-4,-12,-4,12);line(4,-12,4,12);line(4,0,26,0);g.restore();g.fillText(l,vert?x+14:x-8,vert?y-4:y-16)};
+  const res=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);g.beginPath();g.moveTo(-26,0);g.lineTo(-20,0);[-1,1,-1,1,-1,1].forEach((s,i)=>g.lineTo(-17+i*6+3,s*7));g.lineTo(19,0);g.lineTo(26,0);g.stroke();g.restore();lab(g,l,vert?x+10:x-8,vert?y-4:y-14)};
+  const cap=(x,y,l,vert)=>{g.save();g.translate(x,y);if(vert)g.rotate(Math.PI/2);line(-26,0,-4,0);line(-4,-12,-4,12);line(4,-12,4,12);line(4,0,26,0);g.restore();lab(g,l,vert?x+14:x-8,vert?y-4:y-16)};
   const gnd=(x,y)=>{line(x,y,x,y+8);line(x-10,y+8,x+10,y+8);line(x-6,y+12,x+6,y+12);line(x-2,y+16,x+2,y+16)};
   const dot=(x,y)=>{g.beginPath();g.arc(x,y,3,0,TAU);g.fill()};
-  g.fillText('Vin',4,y0-8);g.fillText('Vout',w-34,y0-8);
+  lab(g,'Vin',12,y0-8);lab(g,'Vout',w-40,y0-8);
   line(0,y0,12,y0);
   if(t==='none'){line(12,y0,w-40,y0)}
   else if(t==='lp'){res(w*.3,y0,'R',false);line(12,y0,w*.3-26,y0);line(w*.3+26,y0,w*.62,y0);dot(w*.62,y0);line(w*.62,y0,w-40,y0);
@@ -411,11 +414,11 @@ function update(){
   $('du').disabled=wave!=='square';
   $('g2').style.display=$('ft').value==='bp'?'block':'none';
   $('g1').style.display=$('ft').value==='none'?'none':'block';
-  $('r1l').textContent=$('ft').value==='bp'?'1':'';
+  $('r1lab').innerHTML=($('ft').value==='bp'?M.R1:M.R)+' (&Omega;)';$('c1lab').innerHTML=$('ft').value==='bp'?M.C1:M.C;
   cornerInfo();
   compute();
   const h=H(f);
-  $('hmag').textContent=mag(h).toFixed(4);$('hph').textContent=ph(h).toFixed(1)+' deg';$('hdb').textContent=(20*Math.log10(Math.max(mag(h),1e-9))).toFixed(2)+' dB';
+  $('hmag').textContent=mag(h).toFixed(4);$('hph').textContent=ph(h).toFixed(1)+'°';$('hdb').textContent=(20*Math.log10(Math.max(mag(h),1e-9))).toFixed(2)+' dB';
   let pk=0,rI=0,rO=0;const nn=state.periods*Math.round(state.fs/state.f);const cnt=Math.min(N,nn);
   for(let i=0;i<cnt;i++){pk=Math.max(pk,Math.abs(state.outT[i]));rI+=state.inT[i]**2;rO+=state.outT[i]**2}
   $('vout').textContent=pk.toFixed(3)+' V';$('rin').textContent=Math.sqrt(rI/cnt).toFixed(3)+' V';$('rout').textContent=Math.sqrt(rO/cnt).toFixed(3)+' V';
